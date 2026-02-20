@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dead Reckoning</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚓</text></svg>">
+
+  <!-- MapLibre GL JS -->
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Vignette overlay -->
+  <div id="vignette"></div>
+
+  <!-- Map container -->
+  <div id="map"></div>
+
+  <!-- Title screen -->
+  <div id="title-screen" class="overlay">
+    <div class="title-content">
+      <h1 class="title-logo">Dead Reckoning</h1>
+      <p class="title-subtitle">Where is this ship headed?</p>
+      <div class="mode-picker">
+        <button class="mode-btn" data-mode="career">
+          <span class="mode-icon">&#9875;</span>
+          <span class="mode-name">Career</span>
+          <span class="mode-desc">5 rounds, cumulative score</span>
+        </button>
+        <button class="mode-btn mode-btn--dark" data-mode="darkfleet">
+          <span class="mode-icon">&#9760;</span>
+          <span class="mode-name">Dark Fleet</span>
+          <span class="mode-desc">Ships that went dark</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Narrative bar (top) -->
+  <div id="narrative-bar" class="hidden">
+    <div class="narrative-text" id="narrative-text"></div>
+    <div class="ship-info" id="ship-info"></div>
+  </div>
+
+  <!-- Trail scrubber (bottom) -->
+  <div id="scrubber-bar" class="hidden">
+    <div class="scrubber-container">
+      <span class="scrubber-label" id="scrubber-time">00:00</span>
+      <input type="range" id="scrubber" min="0" max="1000" value="0" step="1">
+      <span class="scrubber-label" id="scrubber-duration">48:00</span>
+    </div>
+  </div>
+
+  <!-- Guess panel (right side) -->
+  <div id="guess-panel" class="hidden">
+    <div class="guess-header">
+      <h3>Select Destination</h3>
+      <div class="guess-search-wrap">
+        <input type="text" id="port-search" placeholder="Search ports..." autocomplete="off">
+      </div>
+    </div>
+    <div class="region-list" id="region-list"></div>
+    <div class="port-list" id="port-list"></div>
+    <div class="guess-footer">
+      <div class="selected-port" id="selected-port">
+        <span class="selected-port-label">No port selected</span>
+      </div>
+      <button id="submit-guess" class="btn-submit" disabled>Submit Guess</button>
+    </div>
+  </div>
+
+  <!-- Round indicator -->
+  <div id="round-indicator" class="hidden">
+    <span id="round-text">Round 1 / 5</span>
+    <span id="total-score">0 pts</span>
+  </div>
+
+  <!-- Reveal overlay -->
+  <div id="reveal-overlay" class="overlay hidden">
+    <div class="reveal-content">
+      <div class="reveal-score-section">
+        <div class="reveal-distance" id="reveal-distance"></div>
+        <div class="reveal-score" id="reveal-score">0</div>
+        <div class="reveal-label">points</div>
+        <div class="reveal-streak" id="reveal-streak"></div>
+      </div>
+      <div class="reveal-debrief" id="reveal-debrief"></div>
+      <div class="reveal-route-info" id="reveal-route-info"></div>
+      <button id="next-round" class="btn-next">Next Ship</button>
+    </div>
+  </div>
+
+  <!-- End screen -->
+  <div id="end-screen" class="overlay hidden">
+    <div class="end-content">
+      <h2 class="end-title">Voyage Complete</h2>
+      <div class="end-total-score" id="end-total-score">0</div>
+      <div class="end-label">total points</div>
+      <div class="end-rank" id="end-rank"></div>
+      <div class="end-breakdown" id="end-breakdown"></div>
+      <div class="end-actions">
+        <button id="share-btn" class="btn-share">Share Results</button>
+        <button id="play-again" class="btn-next">Play Again</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading indicator -->
+  <div id="loading" class="overlay">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <p>Plotting course...</p>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
