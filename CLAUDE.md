@@ -38,3 +38,37 @@ dead-reckoning/
 │   └── generate-narratives.js  # Add narrative text and debrief clues to voyages
 └── .gitignore
 ```
+
+## Architecture
+
+### Module Dependency Graph
+
+```
+app.js (controller)
+├── map.js    — MapLibre map, trail rendering, camera, reveal animation
+├── game.js   — Game state creation, scoring, round management, share
+├── ui.js     — DOM overlays, panels, scrubber, event wiring
+├── ports.js  — Static GeoJSON port data
+└── utils.js  — Pure functions (haversine, scoring, formatting)
+```
+
+`app.js` is the orchestrator. It imports from all other modules and wires them together. The other modules do not import from `app.js` and have minimal cross-dependencies:
+- `ui.js` imports from `utils.js` and `game.js` (for rank/share helpers)
+- `game.js` imports from `utils.js`
+- `map.js`, `ports.js`, and `utils.js` have no internal imports
+
+### Game Flow State Machine
+
+1. **Boot**: Load map + journey data in parallel → show title screen
+2. **Title screen**: Player picks mode (Career / Dark Fleet)
+3. **Round start**: Clear map → show narrative/scrubber/guess panel → fly camera to trail → auto-play trail animation
+4. **Guessing**: Player selects a port (from panel list or map click) → submit
+5. **Reveal**: Hide game UI → animate full route reveal → show score overlay with debrief
+6. **Next round** or **End screen**: After 5 rounds, show final score with rank and share option
+
+### Key Game Concepts
+
+- **Trail**: The last 48 hours of a ship's AIS positions, rendered as a glowing cyan line on the map
+- **Dark gap**: An AIS signal gap (>4 hours) shown as a dashed red line — indicates the ship went dark
+- **Scoring**: `max(0, 5000 - floor(distanceNM))` with a 1.5x streak multiplier at 2+ consecutive good guesses (<500 NM)
+- **Ranks**: Deckhand (0) → Able Seaman (5000) → Bosun (10000) → First Mate (15000) → Captain (20000) → Admiral (23000)
