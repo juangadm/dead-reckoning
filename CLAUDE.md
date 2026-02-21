@@ -72,3 +72,42 @@ app.js (controller)
 - **Dark gap**: An AIS signal gap (>4 hours) shown as a dashed red line — indicates the ship went dark
 - **Scoring**: `max(0, 5000 - floor(distanceNM))` with a 1.5x streak multiplier at 2+ consecutive good guesses (<500 NM)
 - **Ranks**: Deckhand (0) → Able Seaman (5000) → Bosun (10000) → First Mate (15000) → Captain (20000) → Admiral (23000)
+
+## Development
+
+### Running Locally
+
+No build step required. Serve the project root with any static HTTP server:
+
+```bash
+# Python
+python3 -m http.server 8000
+
+# Node.js (npx)
+npx serve .
+
+# VS Code Live Server extension also works
+```
+
+Then open `http://localhost:8000` in a browser.
+
+### No Build System / No Dependencies
+
+The frontend has zero npm dependencies. All libraries (MapLibre) are loaded via CDN `<script>` tags in `index.html`. JavaScript uses native ES module `import`/`export`.
+
+### Data Pipeline (Offline)
+
+The `pipeline/` scripts are Node.js (ES modules) used to process raw AIS data into game-ready JSON. They are **not** needed for normal development — the game ships with pre-built `data/journeys.json` and `js/ports.js`.
+
+```bash
+# Extract voyages from raw AIS CSV (Danish Maritime Authority or NOAA format)
+node pipeline/extract-voyages.js --input ./raw-ais/data.csv --output ./data/journeys.json --count 20
+
+# Add narrative text and debrief clues to extracted voyages
+node pipeline/generate-narratives.js --input ./data/journeys.json
+
+# Regenerate ports.js from World Port Index CSV (optional)
+node pipeline/download-ports.js
+```
+
+Raw AIS data files go in `raw-ais/` (gitignored).
