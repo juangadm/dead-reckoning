@@ -144,3 +144,64 @@ Raw AIS data files go in `raw-ais/` (gitignored).
 - Commit messages are imperative, descriptive ("Add ship type SVG silhouettes for narrative bar")
 - No build artifacts committed
 - `raw-ais/`, `node_modules/`, and pipeline output scripts are gitignored
+
+## Map Layer Architecture (MapLibre)
+
+The map uses GeoJSON sources and style layers organized in this order:
+
+| Source | Layers | Purpose |
+|---|---|---|
+| `trail` | `trail-glow-outer`, `trail-glow-inner`, `trail-core` | Ship's visible AIS trail (cyan glow effect) |
+| `trail-gap` | `trail-gap-line` | Dashed red line across AIS signal gaps |
+| `ports` | `port-dots`, `port-labels` | Clickable port markers on the map |
+| `selected-port` | `selected-port-ring` | Gold ring highlight on selected port |
+| `reveal-route` | `reveal-route-glow`, `reveal-route-core` | Gold line showing full route during reveal |
+| `guess-marker` | `guess-marker-ring` | Orange ring at player's guessed port |
+| `dest-marker` | `dest-marker-dot` | Gold dot at actual destination |
+| `origin-marker` | `origin-marker-dot` | Subtle ring at origin port |
+
+## Common Modification Patterns
+
+### Adding a new port
+
+Add a GeoJSON `Feature` to the appropriate region section in `js/ports.js`:
+
+```js
+{
+  type: "Feature",
+  properties: {
+    id: "port-slug",          // kebab-case unique ID
+    name: "Port Name",
+    country: "Country",
+    countryCode: "XX",        // ISO 3166-1 alpha-2
+    region: "Region Name"     // Must match REGIONS array in ui.js
+  },
+  geometry: { type: "Point", coordinates: [longitude, latitude] }
+}
+```
+
+### Adding a new voyage
+
+Add an entry to `data/journeys.json` following the existing schema. Required fields: `id`, `ship`, `origin`, `destination`, `trailCoordinates`, `fullRouteCoordinates`, `hasDarkGap`, `darkGap`, `narrative`, `debrief`.
+
+### Adding a new game mode
+
+1. Add a new button in `index.html` inside `.mode-picker` with a `data-mode` attribute
+2. Handle the mode in `createGameState()` in `game.js` (filter journeys)
+3. Wire the mode selection in `app.js` (already generic via `handleModeSelect`)
+
+### Modifying scoring
+
+Scoring formula lives in `utils.js:calculateScore()`. Streak logic is in `game.js:submitGuess()`. Rank thresholds are the `RANKS` array in `game.js`.
+
+## Testing
+
+There is no automated test suite. Testing is manual — open the game in a browser and play through rounds.
+
+## Important Notes
+
+- The game requires an internet connection for MapLibre, CARTO tiles, and Google Fonts (all loaded via CDN)
+- `journeys.json` contains pre-computed coordinate data (~300KB) — avoid adding large numbers of additional voyages without considering file size
+- Trail coordinates include timestamps as the third element (`[lng, lat, unixTimestamp]`) while full route coordinates are just `[lng, lat]`
+- The `pipeline/generate-journeys.js` script is gitignored — it was used during initial development and is not committed
+- localStorage is used for persistent stats under the key `dead-reckoning-stats`
