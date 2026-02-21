@@ -111,3 +111,36 @@ node pipeline/download-ports.js
 ```
 
 Raw AIS data files go in `raw-ais/` (gitignored).
+
+## Code Conventions
+
+### JavaScript
+
+- ES modules with `import`/`export` throughout (`type="module"` in the HTML script tag)
+- Module-level state variables (e.g., `let map;` in map.js, `let gameState;` in app.js)
+- Functions are exported individually (named exports, no default exports)
+- Callback-based event wiring pattern: modules expose `onXyz(callback)` functions that app.js calls during boot
+- No classes — functional style with plain objects for state
+- Coordinates are always `[longitude, latitude]` (GeoJSON convention)
+- `$()` and `$$()` shorthand for `querySelector`/`querySelectorAll` in ui.js
+- File headers use block comment style: `/* ============ Module Name ============ */`
+
+### CSS
+
+- CSS custom properties defined in `:root` for all colors, fonts, and sizes
+- Color palette: deep navy background (`#060612`), cyan trails (`#00e5ff`), gold accents (`#ffd740`), red for dark gaps (`#ff3d3d`)
+- Two font families: `--font-data` (JetBrains Mono) for UI elements, `--font-narrative` (Playfair Display) for story text
+- `.hidden` class pattern for show/hide with CSS transitions
+- Mobile responsive at 768px breakpoint
+- BEM-lite naming (e.g., `mode-btn--dark`, `port-item-name`)
+
+### Data Formats
+
+- **ports.js**: GeoJSON `FeatureCollection` with `Point` features. Properties: `id`, `name`, `country`, `countryCode`, `region`
+- **journeys.json**: Array of voyage objects with: `ship` (name, type, flag, speed), `origin`/`destination` (portId, name, coordinates), `trailCoordinates` (array of `[lng, lat, timestamp]`), `fullRouteCoordinates` (array of `[lng, lat]`), `darkGap` object, `narrative` string, `debrief` array
+
+### Git
+
+- Commit messages are imperative, descriptive ("Add ship type SVG silhouettes for narrative bar")
+- No build artifacts committed
+- `raw-ais/`, `node_modules/`, and pipeline output scripts are gitignored
